@@ -1,1 +1,195 @@
+<!DOCTYPE html>
 
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>OUTRANK</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#080b14;color:white;font-family:Arial,sans-serif;text-align:center}
+
+header{padding:25px}
+
+h1{font-size:48px;letter-spacing:7px;margin:10px 0;color:#8b7cff}
+
+.sub{color:#9299ad}
+
+main{max-width:600px;margin:auto;padding:15px}
+
+.stats{display:flex;justify-content:space-around;background:#151a2b;padding:18px;border-radius:15px;margin:20px 0}
+
+.stat strong{display:block;font-size:25px;margin-top:6px}
+
+#arena{height:390px;background:#101629;border:1px solid #283252;border-radius:18px;position:relative;overflow:hidden}
+
+#target{display:none;position:absolute;width:55px;height:55px;border-radius:50%;border:4px solid white;background:#8b7cff;box-shadow:0 0 25px #8b7cff;cursor:pointer;touch-action:manipulation}
+
+button{background:#8b7cff;color:white;border:0;padding:15px 30px;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer;margin:15px}
+
+button:active{transform:scale(.96)}
+
+#message{padding:15px;color:#aeb5ca}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>OUTRANK</h1>
+
+<div class="sub">ONE ARENA. ONE WINNER. CAN YOU DOMINATE?</div>
+
+</header>
+
+<main>
+
+<div class="stats">
+
+<div>SCORE<strong id="score">0</strong></div>
+
+<div>TIME<strong id="time">30</strong></div>
+
+<div>BEST<strong id="best">0</strong></div>
+
+</div>
+
+<div id="arena">
+
+<div id="message">Ready to prove yourself?</div>
+
+<button id="target"></button>
+
+</div>
+
+<button id="start">START GAME</button>
+
+<p class="sub">Hit as many targets as you can in 30 seconds.</p>
+
+</main>
+
+<script>
+
+const arena=document.getElementById("arena");
+
+const target=document.getElementById("target");
+
+const start=document.getElementById("start");
+
+const scoreEl=document.getElementById("score");
+
+const timeEl=document.getElementById("time");
+
+const bestEl=document.getElementById("best");
+
+const message=document.getElementById("message");
+
+let score=0,time=30,playing=false,clock;
+
+let best=Number(localStorage.getItem("outrankBest"))||0;
+
+bestEl.textContent=best;
+
+function moveTarget(){
+
+const maxX=arena.clientWidth-65;
+
+const maxY=arena.clientHeight-65;
+
+target.style.left=Math.random()*maxX+"px";
+
+target.style.top=Math.random()*maxY+"px";
+
+}
+
+function finish(){
+
+playing=false;
+
+clearInterval(clock);
+
+target.style.display="none";
+
+message.style.display="block";
+
+message.textContent="TIME'S UP! You scored "+score+" points.";
+
+start.textContent="PLAY AGAIN";
+
+if(score>best){
+
+best=score;
+
+localStorage.setItem("outrankBest",best);
+
+bestEl.textContent=best;
+
+message.textContent="NEW PERSONAL BEST! "+score+" points!";
+
+}
+
+}
+
+start.addEventListener("click",()=>{
+
+if(playing)return;
+
+score=0;
+
+time=30;
+
+playing=true;
+
+scoreEl.textContent=score;
+
+timeEl.textContent=time;
+
+message.style.display="none";
+
+target.style.display="block";
+
+start.textContent="PLAYING...";
+
+moveTarget();
+
+clock=setInterval(()=>{
+
+time--;
+
+timeEl.textContent=time;
+
+if(time<=0)finish();
+
+},1000);
+
+});
+
+target.addEventListener("pointerdown",e=>{
+
+e.preventDefault();
+
+if(!playing)return;
+
+score++;
+
+scoreEl.textContent=score;
+
+moveTarget();
+
+});
+
+</script>
+
+</body>
+
+</html>
